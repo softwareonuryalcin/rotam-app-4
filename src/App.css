@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@import "@fontsource-variable/overpass";
+
+@theme {
+  --font-sans: "Overpass Variable", "Helvetica Neue", Arial, sans-serif;
+  --color-ink: #17222e;
+  --color-muted: #56636f;
+  --color-line: #d3dade;
+  --color-ground: #edf1f2;
+  --color-road: #0b4c9c;
+  --color-road-dark: #083a78;
+  --color-road-soft: #dfe9f5;
+  --color-tour: #7a431d;
+  --color-tour-soft: #f3e8df;
+  --color-danger: #b3261e;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-ground font-sans text-ink antialiased;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-road);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(23 34 46 / 0.55);
+  }
+}
+
+@layer components {
+  /* Karayolu levhası: kenara yakın ince beyaz çerçeve */
+  .sign {
+    @apply rounded-xl bg-road text-white;
+    box-shadow: inset 0 0 0 4px var(--color-road), inset 0 0 0 6px white;
+  }
+  .sign :focus-visible {
+    outline-color: white;
+  }
+  .sign-tour {
+    @apply bg-tour;
+    box-shadow: inset 0 0 0 4px var(--color-tour), inset 0 0 0 6px white;
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 font-bold transition-colors;
+  }
+  .btn-primary {
+    @apply bg-road text-white hover:bg-road-dark;
+  }
+  .btn-quiet {
+    @apply border border-line bg-white hover:border-road hover:text-road;
+  }
+  .icon-btn {
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-road-soft hover:text-road disabled:pointer-events-none disabled:opacity-30;
+  }
+  .field {
+    @apply min-h-11 w-full rounded-lg border border-[#8b98a3] bg-white px-3 text-base;
+  }
+}
+
+/* Harita: iller batıdan doğuya belirir, rota çizilir, sonra üzerinde akış ilerler */
+.map-province {
+  animation: map-in 0.5s both;
+  transition: fill 0.25s, opacity 0.25s;
+}
+.map-route {
+  stroke-dasharray: 1;
+  animation: map-draw 0.7s ease-out both;
+}
+.map-flow {
+  stroke-dasharray: 2 14;
+  animation: map-flow 0.9s linear infinite;
+}
+.map-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: map-pulse 1.8s ease-out infinite;
+}
+@keyframes map-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes map-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes map-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+@keyframes map-pulse {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
